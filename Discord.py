@@ -1,6 +1,7 @@
 import os
 import requests
 import time
+import typing
 
 import Common
 
@@ -51,12 +52,11 @@ def accept_auth_redirect(code: str, iss: str, state: str) -> bool:
 
 def generate_redirect_uri(uuid: str) -> str:
     cur_time: str = str(time.time_ns() // 1000000)  # ms precision
-    hashed_uuid: str = md5(uuid.encode("utf-8")).hexdigest()
-    full_state = f"{hashed_uuid}{cur_time}"
-    insert_state(full_state, uuid)
-    print(REDIRECT_URI)
+    full_state = f"{uuid}{cur_time}"
+    hashed_state: str = md5(full_state.encode("utf-8")).hexdigest()
+    insert_state(hashed_state, uuid)
     redir_enc = quote(REDIRECT_URI)
-    return f"https://discord.com/oauth2/authorize?response_type=code&client_id={CLIENT_ID}&scope=identify%20guilds&state={full_state}&redirect_uri={redir_enc}&prompt=consent"
+    return f"https://discord.com/oauth2/authorize?response_type=code&client_id={CLIENT_ID}&scope=identify%20guilds&state={hashed_state}&redirect_uri={redir_enc}&prompt=consent"
 
 
 def get_token(uuid: str) -> str | None:
@@ -64,7 +64,7 @@ def get_token(uuid: str) -> str | None:
     return real_token_row and real_token_row["access_token"]
 
 
-def user_api_request(url: str, uuid: str) -> any:
+def user_api_request(url: str, uuid: str) -> typing.Any:
     real_url = f"{DISCORD_API}{url}"
     token = get_token(uuid)
     if token is None:
@@ -72,11 +72,10 @@ def user_api_request(url: str, uuid: str) -> any:
     bearer_token = f"Bearer {token}"
     headers = {"Content-Type": "application/json", "Authorization": bearer_token}
     r = requests.get(real_url, headers=headers)
-    print(r.text)
     return r.json()
 
 
-def bot_api_request(url: str) -> any:
+def bot_api_request(url: str) -> typing.Any:
     real_url = f"{DISCORD_API}{url}"
     bot_token = f"Bot {BOT_TOKEN}"
     headers = {"Content-Type": "application/json", "Authorization": bot_token}
