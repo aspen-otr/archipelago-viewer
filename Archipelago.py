@@ -8,8 +8,8 @@ database, db_cur = Common.connect(SQLITE_PATH)
 
 
 def execute_sql(
-    stmt: str, args: tuple[...], /, fetch: int | bool = False
-) -> list | None:
+    stmt: str, args: tuple, /, fetch: int | bool = False
+) -> dict | list | None:
     with db_cur() as cur:
         cur.execute(stmt, args)
         if fetch is not False and not fetch < 0:
@@ -18,6 +18,7 @@ def execute_sql(
             elif fetch == 1:
                 return cur.fetchone()
             return cur.fetchmany(fetch)
+        return None
 
 
 def bounty_filtering(
@@ -30,7 +31,7 @@ def bounty_filtering(
     if not server_id > 0:
         raise ValueError("server_id is a positive number")
 
-    res = []
+    res: dict | list[dict] | None = []
     if row_id is not None:
         res = execute_sql(
             "SELECT rowid, * FROM bounty WHERE rowid = ?",
@@ -65,7 +66,10 @@ def bounty_filtering(
         "SELECT * FROM bounty WHERE server_id = ?", (server_id,), fetch=True
     )
 
-    return list(map(single_bounty_collate, res))
+    if not isinstance(res, list):
+        res = [res]  # type: ignore[list-item]
+
+    return list(map(single_bounty_collate, filter(lambda x: x is not None, res)))
 
 
 def single_bounty_collate(bounty: dict) -> dict:

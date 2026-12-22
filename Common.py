@@ -2,14 +2,17 @@
 
 import sqlite3
 import threading
+import typing
 
-from contextlib import contextmanager
-from typing import ContextManager
+from contextlib import contextmanager, _GeneratorContextManager
+from typing import Callable
 
 
 def connect(
     path: str,
-) -> tuple[sqlite3.Connection, ContextManager[sqlite3.Cursor]]:
+) -> tuple[
+    sqlite3.Connection, Callable[[], _GeneratorContextManager[typing.Any, None, None]]
+]:
     db = sqlite3.connect(path, check_same_thread=False)
     db.row_factory = row_dict_factory
     lock = threading.Lock()
@@ -27,8 +30,8 @@ def connect(
     return db, __get_cursor
 
 
-def row_dict_factory(cursor: sqlite3.Cursor, row: tuple[...]):
-    res = {}
+def row_dict_factory(cursor: sqlite3.Cursor, row: tuple):
+    res: dict[str, typing.Any] = {}
     for i, col in enumerate(cursor.description):
         name: str = col[0]
         cur = res

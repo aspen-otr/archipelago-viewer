@@ -11,11 +11,11 @@ from urllib.parse import quote
 
 SQLITE_PATH: str = "/auth.db"
 DISCORD_API: str = "https://discord.com/api/v10"
-REDIRECT_URI: str = os.getenv("APV_AUTH_REDIRECT_URI")
+REDIRECT_URI: str = os.getenv("APV_AUTH_REDIRECT_URI") or ""
 
-CLIENT_ID: str = os.getenv("APV_CLIENT_ID")
-CLIENT_SECRET: str = os.getenv("APV_CLIENT_SECRET")
-BOT_TOKEN: str = os.getenv("APV_BOT_TOKEN")
+CLIENT_ID: str = os.getenv("APV_CLIENT_ID") or ""
+CLIENT_SECRET: str = os.getenv("APV_CLIENT_SECRET") or ""
+BOT_TOKEN: str = os.getenv("APV_BOT_TOKEN") or ""
 
 TOKEN_REFRESH_THRESHOLD: int = 3600 * 2
 
